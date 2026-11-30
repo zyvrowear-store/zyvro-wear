@@ -18,9 +18,9 @@
   :root { --ink:#10131A; --paper:#F2F3F5; --red:#D9202E; --steel:#DDE1E7; }
   html,body { overflow-x:clip; }
   body { font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:var(--paper); color:var(--ink); }
-  #quickBar { padding-bottom:max(.75rem,env(safe-area-inset-bottom)); }
-  @media (min-width:768px){ #quickBar{ padding-bottom:0; } }
-  @media (max-width:767px){ body{ padding-bottom:calc(84px + env(safe-area-inset-bottom)); } }
+  #tabBar { padding-bottom:env(safe-area-inset-bottom); }
+  body { padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
+  .tab-btn svg { transition:transform .15s; } .tab-btn:active svg { transform:scale(.88); }
   .display { font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif; letter-spacing:-.03em; }
   .no-scrollbar::-webkit-scrollbar{display:none} .no-scrollbar{scrollbar-width:none}
   :focus-visible { outline:2px solid var(--red); outline-offset:2px; }
@@ -69,26 +69,120 @@
 <header class="sticky top-0 z-30 bg-[#F2F3F5]/95 md:backdrop-blur-xl border-b border-[#DDE1E7]">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 flex items-center justify-between gap-3">
     <a href="#" class="display font-extrabold text-xl flex items-center gap-2 shrink-0"><span class="w-3 h-3 rounded-full bg-[#D9202E]"></span>ZYVRO.WEAR</a>
-    <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-neutral-600">
-      <a href="#catalog" class="hover:text-black">Mahsulotlar</a><a href="#how" class="hover:text-black">Qanday ishlaydi</a><a href="#faq" class="hover:text-black">Savollar</a>
-    </nav>
     <div class="flex items-center gap-2">
-      <button id="authBtn" type="button" onclick="currentUser ? handleLogout() : (setAuthMode('login'), openAuth())" class="border border-[#DDE1E7] bg-white px-3 py-2.5 rounded-full text-xs font-bold hover:border-black transition truncate max-w-[46vw] md:max-w-none">Kirish</button>
-      <div id="quickBar" class="fixed bottom-0 inset-x-0 z-40 flex gap-2 px-3 pt-3 bg-white/95 backdrop-blur border-t border-[#DDE1E7] shadow-[0_-6px_24px_rgba(16,19,26,.08)] md:static md:inset-auto md:z-auto md:p-0 md:bg-transparent md:backdrop-blur-none md:border-0 md:shadow-none">
-      <button type="button" onclick="goToOrders()" class="inline-flex flex-1 md:flex-none justify-center items-center gap-2 border border-[#DDE1E7] bg-white text-[#10131A] px-3 sm:px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold hover:border-[#D9202E] hover:text-[#D9202E] active:scale-95 transition">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h16M8 10h8M8 14h6"/></svg>
-        <span>Buyurtmalarim</span>
-        <span id="ordersBadge" class="min-w-5 h-5 px-1 rounded-full bg-[#FCE8EA] text-[#D9202E] text-[10px] flex items-center justify-center">0</span>
-      </button>
-      <button type="button" onclick="toggleCart(true)" aria-label="Savatchani ochish" class="inline-flex flex-1 md:flex-none justify-center items-center gap-2 bg-[#10131A] text-white pl-3 sm:pl-4 pr-2 py-2 rounded-full text-xs sm:text-sm font-bold hover:bg-[#D9202E] active:scale-95 transition">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
-        Savatcha <span id="cartBadge" class="bg-[#D9202E] min-w-[24px] h-[24px] px-1.5 rounded-full text-xs flex items-center justify-center">0</span>
-      </button>
-      </div>
+      <div id="langSwitch" class="inline-flex shrink-0 rounded-full border border-[#DDE1E7] bg-white p-0.5 text-[11px] font-bold" role="group" aria-label="Til / Язык"><button type="button" data-lang="uz" class="lang-btn px-2.5 py-1.5 rounded-full transition">UZ</button><button type="button" data-lang="ru" class="lang-btn px-2.5 py-1.5 rounded-full transition">RU</button></div>
+      <button id="authBtn" type="button" onclick="currentUser ? handleLogout() : (setAuthMode('login'), openAuth())" class="border border-[#DDE1E7] bg-white px-3 py-2.5 rounded-full text-xs font-bold hover:border-black transition truncate max-w-[30vw] md:max-w-none">Kirish</button>
     </div>
   </div>
 </header>
 
+<div id="views">
+<!-- ===== ASOSIY (mahsulotlar) ===== -->
+<section id="view-home" class="view">
+<!-- Katalog -->
+<main id="catalog" class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-12">
+  <div class="flex items-end justify-between mb-6">
+    <h2 class="display font-extrabold text-3xl sm:text-4xl">Mahsulotlar</h2>
+    <span id="countLabel" class="text-sm text-neutral-500"></span>
+  </div>
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-8">
+    <div id="categories" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    <div class="flex gap-2">
+      <div class="relative flex-1 lg:w-64">
+        <input id="searchInput" oninput="renderProducts()" placeholder="Qidirish..." aria-label="Mahsulot qidirish" class="w-full bg-white border border-[#DDE1E7] rounded-full pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-black" />
+        <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+      </div>
+      <select id="sortSel" onchange="renderProducts()" aria-label="Saralash" class="bg-white border border-[#DDE1E7] rounded-full px-4 py-2.5 text-sm focus:outline-none focus:border-black">
+        <option value="">Saralash</option><option value="asc">Arzonroq</option><option value="desc">Qimmatroq</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="loading" class="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+    <div class="bg-white rounded-xl p-3 animate-pulse"><div class="aspect-[4/5] bg-neutral-200 rounded-lg"></div><div class="h-4 bg-neutral-200 rounded mt-3 w-2/3"></div></div>
+    <div class="bg-white rounded-xl p-3 animate-pulse"><div class="aspect-[4/5] bg-neutral-200 rounded-lg"></div><div class="h-4 bg-neutral-200 rounded mt-3 w-2/3"></div></div>
+    <div class="hidden lg:block bg-white rounded-xl p-3 animate-pulse"><div class="aspect-[4/5] bg-neutral-200 rounded-lg"></div><div class="h-4 bg-neutral-200 rounded mt-3 w-2/3"></div></div>
+  </div>
+  <div id="productsGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
+</main>
+</section>
+
+<!-- ===== SAVATCHA ===== -->
+<section id="view-cart" class="view hidden max-w-xl mx-auto px-4 sm:px-6 py-6">
+  <div class="mb-4"><h2 class="display font-extrabold text-2xl">Savatcha va to‘lov</h2><p class="text-xs text-neutral-500">100% oldindan to‘lov · BTS pochta</p></div>
+  <div class="bg-white border border-[#DDE1E7] rounded-2xl p-4 sm:p-6 space-y-5">
+      <div id="cartItems" class="space-y-2.5"></div>
+      <div class="flex items-center justify-between pt-3 border-t border-[#DDE1E7] font-extrabold"><span>Jami to‘lov (100%):</span><span id="cartTotal" class="text-xl">0 so‘m</span></div>
+
+      <form id="orderForm" class="space-y-4">
+        <div><label for="custName" class="block text-xs font-bold text-neutral-600 mb-1">Ism va familiyangiz *</label>
+          <input id="custName" required autocomplete="name" placeholder="Masalan: Jasur Alimov" class="w-full border border-[#C9CED6] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-black" /></div>
+        <div class="grid grid-cols-1 gap-3">
+          <div><label for="custPhone" class="block text-xs font-bold text-neutral-600 mb-1">Telefon raqam *</label>
+            <input id="custPhone" type="tel" required autocomplete="tel" placeholder="+998 90 123 45 67" class="w-full border border-[#C9CED6] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-black" /></div>
+        </div>
+
+        <div class="bg-[#EEF3FB] border border-[#C9D8F0] rounded-2xl p-4 space-y-2.5">
+          <div class="text-sm font-extrabold">Yetkazish: viloyatingizdagi BTS punkti</div>
+          <p class="text-xs text-neutral-700 leading-relaxed">Eng yaqin BTS punktini ro‘yxatdan toping va manzilini quyiga yozing. <a href="https://www.uzbmarket.uz/bts-punktlari" target="_blank" rel="noopener" class="font-bold underline text-blue-700">BTS punktlari ro‘yxati ↗</a></p>
+          <input id="custAddress" required placeholder="Viloyat, shahar/tuman va BTS punkti manzili" class="w-full bg-white border border-[#C9D8F0] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-black" />
+        </div>
+
+        <div class="bg-[#F2F3F5] border border-[#DDE1E7] rounded-2xl p-4 space-y-3">
+          <div class="text-sm font-extrabold">To‘lov kartasi</div>
+          <div class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-[#C9CED6] gap-3">
+            <div><div class="font-mono font-bold text-sm" id="cardNum"></div><div class="text-xs text-neutral-500 uppercase" id="cardHolder"></div></div>
+            <button type="button" onclick="copyCard()" class="text-xs bg-[#10131A] text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-[#D9202E] transition">Nusxalash</button>
+          </div>
+          <a id="clickBtn" target="_blank" rel="noopener" class="block w-full text-center bg-blue-600 text-white text-sm font-bold py-2.5 rounded-xl hover:bg-blue-700 transition">Click orqali to‘lash</a>
+        </div>
+
+        <div><label for="payerName" class="block text-xs font-bold text-neutral-600 mb-1">To‘lovni amalga oshirgan shaxsning ismi *</label>
+          <input id="payerName" required placeholder="Pul tashlagan karta egasining ism-familiyasi" class="w-full border border-[#C9CED6] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-black" />
+          <p class="text-xs text-neutral-500 mt-1">To‘lovni tezroq topib tasdiqlashimiz uchun ismni aniq yozing.</p></div>
+
+        <button type="submit" id="submitBtn" class="w-full bg-[#D9202E] text-white font-bold py-3.5 rounded-full hover:bg-[#b81a26] transition disabled:opacity-60">Zakazni tasdiqlash</button>
+      </form>
+  </div>
+</section>
+
+<!-- ===== BUYURTMALAR ===== -->
+<section id="view-orders" class="view hidden">
+<!-- XARIDLAR TARIXI -->
+<section id="orders" class="bg-white border-y border-[#DDE1E7]">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+      <div><p class="text-xs font-bold tracking-widest text-[#D9202E] uppercase">Buyurtmalar nazorati</p>
+        <h2 class="display font-extrabold text-3xl sm:text-4xl mt-1">Buyurtmalarim</h2>
+        <p class="text-sm text-neutral-500 mt-2">Xaridlaringiz, mahsulotlaringiz va yetkazib berish holatini shu yerdan kuzatib boring.</p></div>
+      <button id="refreshOrders" type="button" class="border border-[#DDE1E7] rounded-full px-4 py-2 text-sm font-bold hover:border-black">Yangilash</button>
+    </div>
+    <div id="ordersLogin" class="bg-[#F2F3F5] rounded-2xl p-5 sm:p-6 max-w-xl">
+      <div class="flex items-start gap-3"><div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h16M8 10h8M8 14h6"/></svg></div>
+        <div><p class="font-bold">Buyurtmalaringiz akkauntingizda saqlanadi</p><p class="text-sm text-neutral-600 mt-1">Buyurtmalar tarixini ko‘rish uchun akkauntingizga kiring. Boshqa qurilmadan kirganingizda ham barcha buyurtmalaringiz ko‘rinadi.</p>
+        <button type="button" onclick="setAuthMode('login'); openAuth()" class="mt-3 bg-[#10131A] text-white rounded-full px-4 py-2 text-xs font-bold hover:bg-[#D9202E] transition">Akkauntga kirish</button></div>
+      </div>
+    </div>
+    <div id="ordersList" class="hidden space-y-3 mt-5"></div>
+  </div>
+</section>
+
+</section>
+
+<!-- ===== CHAT ===== -->
+<section id="view-chat" class="view hidden max-w-2xl mx-auto sm:px-6 sm:py-4">
+  <div class="flex flex-col bg-white sm:border border-[#DDE1E7] sm:rounded-3xl overflow-hidden" style="height:calc(100vh - 200px);height:calc(100dvh - 200px);min-height:380px">
+    <div class="px-4 py-3 bg-[#10131A] text-white"><div class="font-extrabold display">ZYVRO.WEAR</div><div class="text-[11px] text-neutral-400">Savolingizni yozing, shu yerda javob beramiz</div></div>
+    <div id="chatMsgs" class="flex-1 overflow-y-auto p-4 space-y-2 bg-[#F2F3F5]"></div>
+    <form id="chatForm" class="p-3 border-t border-[#DDE1E7] flex gap-2 bg-white">
+      <input id="chatInput" maxlength="1000" autocomplete="off" placeholder="Xabar yozing..." class="flex-1 min-w-0 border border-[#C9CED6] rounded-full px-4 py-2.5 text-base sm:text-sm focus:outline-none focus:border-black">
+      <button id="chatSend" class="shrink-0 w-11 h-11 rounded-full bg-[#D9202E] text-white font-bold hover:bg-[#b81a26] disabled:opacity-60" aria-label="Yuborish">↑</button>
+    </form>
+  </div>
+</section>
+
+<!-- ===== BIZ HAQIMIZDA ===== -->
+<section id="view-about" class="view hidden">
 <!-- HERO: yo‘l xaritasi -->
 <section class="bg-[#10131A] text-white overflow-hidden">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-14 sm:pt-20 sm:pb-20">
@@ -125,53 +219,6 @@
   <div class="bg-white p-5"><div class="font-extrabold">Aniq muddat</div><p class="text-sm text-neutral-600 mt-1">Har bir mahsulot kartochkasida yetkazish vaqti yozilgan.</p></div>
 </section>
 
-<!-- Katalog -->
-<main id="catalog" class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-12">
-  <div class="flex items-end justify-between mb-6">
-    <h2 class="display font-extrabold text-3xl sm:text-4xl">Mahsulotlar</h2>
-    <span id="countLabel" class="text-sm text-neutral-500"></span>
-  </div>
-  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-8">
-    <div id="categories" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-    <div class="flex gap-2">
-      <div class="relative flex-1 lg:w-64">
-        <input id="searchInput" oninput="renderProducts()" placeholder="Qidirish..." aria-label="Mahsulot qidirish" class="w-full bg-white border border-[#DDE1E7] rounded-full pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-black" />
-        <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
-      </div>
-      <select id="sortSel" onchange="renderProducts()" aria-label="Saralash" class="bg-white border border-[#DDE1E7] rounded-full px-4 py-2.5 text-sm focus:outline-none focus:border-black">
-        <option value="">Saralash</option><option value="asc">Arzonroq</option><option value="desc">Qimmatroq</option>
-      </select>
-    </div>
-  </div>
-
-  <div id="loading" class="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-    <div class="bg-white rounded-xl p-3 animate-pulse"><div class="aspect-[4/5] bg-neutral-200 rounded-lg"></div><div class="h-4 bg-neutral-200 rounded mt-3 w-2/3"></div></div>
-    <div class="bg-white rounded-xl p-3 animate-pulse"><div class="aspect-[4/5] bg-neutral-200 rounded-lg"></div><div class="h-4 bg-neutral-200 rounded mt-3 w-2/3"></div></div>
-    <div class="hidden lg:block bg-white rounded-xl p-3 animate-pulse"><div class="aspect-[4/5] bg-neutral-200 rounded-lg"></div><div class="h-4 bg-neutral-200 rounded mt-3 w-2/3"></div></div>
-  </div>
-  <div id="productsGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
-</main>
-<!-- =============== /BLOK 3: HEADER, HERO & CATALOG ================ -->
-
-<!-- ================= BLOK 4: ORDERS, HOW, FAQ & FOOTER ================= -->
-<!-- XARIDLAR TARIXI -->
-<section id="orders" class="bg-white border-y border-[#DDE1E7]">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14">
-    <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
-      <div><p class="text-xs font-bold tracking-widest text-[#D9202E] uppercase">Buyurtmalar nazorati</p>
-        <h2 class="display font-extrabold text-3xl sm:text-4xl mt-1">Buyurtmalarim</h2>
-        <p class="text-sm text-neutral-500 mt-2">Xaridlaringiz, mahsulotlaringiz va yetkazib berish holatini shu yerdan kuzatib boring.</p></div>
-      <button id="refreshOrders" type="button" class="border border-[#DDE1E7] rounded-full px-4 py-2 text-sm font-bold hover:border-black">Yangilash</button>
-    </div>
-    <div id="ordersLogin" class="bg-[#F2F3F5] rounded-2xl p-5 sm:p-6 max-w-xl">
-      <div class="flex items-start gap-3"><div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h16M8 10h8M8 14h6"/></svg></div>
-        <div><p class="font-bold">Buyurtmalaringiz akkauntingizda saqlanadi</p><p class="text-sm text-neutral-600 mt-1">Buyurtmalar tarixini ko‘rish uchun akkauntingizga kiring. Boshqa qurilmadan kirganingizda ham barcha buyurtmalaringiz ko‘rinadi.</p>
-        <button type="button" onclick="setAuthMode('login'); openAuth()" class="mt-3 bg-[#10131A] text-white rounded-full px-4 py-2 text-xs font-bold hover:bg-[#D9202E] transition">Akkauntga kirish</button></div>
-      </div>
-    </div>
-    <div id="ordersList" class="hidden space-y-3 mt-5"></div>
-  </div>
-</section>
 
 <!-- Qanday ishlaydi -->
 <section id="how" class="bg-white border-y border-[#DDE1E7]">
@@ -197,11 +244,25 @@
   </div>
 </section>
 
+
 <footer class="bg-[#10131A] text-neutral-400 py-10 px-4 text-center text-xs space-y-1">
   <div class="display font-extrabold text-white text-lg">ZYVRO.WEAR</div>
   <div>Xitoydan O‘zbekistonga BTS orqali arzon yetkazib berish</div>
   <a class="inline-flex mt-3 text-white underline underline-offset-4 font-semibold" href="https://t.me/zyvro_wear" target="_blank" rel="noopener">Telegram kanalimiz: @zyvro_wear</a>
 </footer>
+</section>
+</div>
+
+<nav id="tabBar" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#DDE1E7] shadow-[0_-6px_24px_rgba(16,19,26,.08)] md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:bottom-4 md:w-[560px] md:rounded-full md:border md:overflow-hidden" aria-label="Asosiy menyu">
+  <div class="grid grid-cols-5">
+    <button type="button" data-tab="home" onclick="showTab('home')" class="tab-btn relative flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[10px] leading-tight font-semibold text-[#D9202E] hover:text-[#D9202E] transition"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Asosiy</span></button>
+    <button type="button" data-tab="cart" onclick="showTab('cart')" class="tab-btn relative flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[10px] leading-tight font-semibold text-neutral-500 hover:text-[#D9202E] transition"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span id="cartBadge" class="hidden absolute top-1 left-1/2 ml-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D9202E] text-white text-[10px] font-bold flex items-center justify-center">0</span><span>Savatcha</span></button>
+    <button type="button" data-tab="orders" onclick="showTab('orders')" class="tab-btn relative flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[10px] leading-tight font-semibold text-neutral-500 hover:text-[#D9202E] transition"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h16M8 10h8M8 14h6"/></svg><span id="ordersBadge" class="hidden absolute top-1 left-1/2 ml-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D9202E] text-white text-[10px] font-bold flex items-center justify-center">0</span><span>Buyurtmalar</span></button>
+    <button type="button" data-tab="chat" onclick="openChat()" class="tab-btn relative flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[10px] leading-tight font-semibold text-neutral-500 hover:text-[#D9202E] transition"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.2A8 8 0 1 1 21 12z"/></svg><span id="chatBadge" class="hidden absolute top-1 left-1/2 ml-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D9202E] text-white text-[10px] font-bold flex items-center justify-center">0</span><span>Chat</span></button>
+    <button type="button" data-tab="about" onclick="showTab('about')" class="tab-btn relative flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[10px] leading-tight font-semibold text-neutral-500 hover:text-[#D9202E] transition"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6"/></svg><span>Biz haqimizda</span></button>
+  </div>
+</nav>
+
 <!-- =============== /BLOK 4: ORDERS, HOW, FAQ & FOOTER ================ -->
 
 <!-- ================= BLOK 5: MODALS & TOAST ================= -->
@@ -238,51 +299,6 @@
   </div>
 </div>
 
-<!-- SAVATCHA / TO‘LOV -->
-<div id="cartModal" class="fixed inset-0 z-50 hidden bg-black/70" onclick="if(event.target===this) toggleCart(false)" role="dialog" aria-modal="true">
-  <div id="cartPanel" class="drawer absolute right-0 top-0 h-full w-full max-w-lg bg-white flex flex-col translate-x-full">
-    <div class="px-6 py-4 border-b border-[#DDE1E7] flex items-center justify-between">
-      <div><h2 class="display font-extrabold text-xl">Savatcha va to‘lov</h2><p class="text-xs text-neutral-500">100% oldindan to‘lov · BTS pochta</p></div>
-      <button onclick="toggleCart(false)" aria-label="Yopish" class="w-9 h-9 rounded-full bg-[#F2F3F5] hover:bg-black hover:text-white text-lg transition">&times;</button>
-    </div>
-
-    <div class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
-      <div id="cartItems" class="space-y-2.5"></div>
-      <div class="flex items-center justify-between pt-3 border-t border-[#DDE1E7] font-extrabold"><span>Jami to‘lov (100%):</span><span id="cartTotal" class="text-xl">0 so‘m</span></div>
-
-      <form id="orderForm" class="space-y-4">
-        <div><label for="custName" class="block text-xs font-bold text-neutral-600 mb-1">Ism va familiyangiz *</label>
-          <input id="custName" required autocomplete="name" placeholder="Masalan: Jasur Alimov" class="w-full border border-[#C9CED6] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-black" /></div>
-        <div class="grid grid-cols-1 gap-3">
-          <div><label for="custPhone" class="block text-xs font-bold text-neutral-600 mb-1">Telefon raqam *</label>
-            <input id="custPhone" type="tel" required autocomplete="tel" placeholder="+998 90 123 45 67" class="w-full border border-[#C9CED6] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-black" /></div>
-        </div>
-
-        <div class="bg-[#EEF3FB] border border-[#C9D8F0] rounded-2xl p-4 space-y-2.5">
-          <div class="text-sm font-extrabold">Yetkazish: viloyatingizdagi BTS punkti</div>
-          <p class="text-xs text-neutral-700 leading-relaxed">Eng yaqin BTS punktini ro‘yxatdan toping va manzilini quyiga yozing. <a href="https://www.uzbmarket.uz/bts-punktlari" target="_blank" rel="noopener" class="font-bold underline text-blue-700">BTS punktlari ro‘yxati ↗</a></p>
-          <input id="custAddress" required placeholder="Viloyat, shahar/tuman va BTS punkti manzili" class="w-full bg-white border border-[#C9D8F0] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-black" />
-        </div>
-
-        <div class="bg-[#F2F3F5] border border-[#DDE1E7] rounded-2xl p-4 space-y-3">
-          <div class="text-sm font-extrabold">To‘lov kartasi</div>
-          <div class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-[#C9CED6] gap-3">
-            <div><div class="font-mono font-bold text-sm" id="cardNum"></div><div class="text-xs text-neutral-500 uppercase" id="cardHolder"></div></div>
-            <button type="button" onclick="copyCard()" class="text-xs bg-[#10131A] text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-[#D9202E] transition">Nusxalash</button>
-          </div>
-          <a id="clickBtn" target="_blank" rel="noopener" class="block w-full text-center bg-blue-600 text-white text-sm font-bold py-2.5 rounded-xl hover:bg-blue-700 transition">Click orqali to‘lash</a>
-        </div>
-
-        <div><label for="payerName" class="block text-xs font-bold text-neutral-600 mb-1">To‘lovni amalga oshirgan shaxsning ismi *</label>
-          <input id="payerName" required placeholder="Pul tashlagan karta egasining ism-familiyasi" class="w-full border border-[#C9CED6] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-black" />
-          <p class="text-xs text-neutral-500 mt-1">To‘lovni tezroq topib tasdiqlashimiz uchun ismni aniq yozing.</p></div>
-
-        <button type="submit" id="submitBtn" class="w-full bg-[#D9202E] text-white font-bold py-3.5 rounded-full hover:bg-[#b81a26] transition disabled:opacity-60">Zakazni tasdiqlash</button>
-      </form>
-    </div>
-  </div>
-</div>
-
 <!-- AUTH OYNASI -->
 <div id="authModal" class="fixed inset-0 z-[70] hidden bg-black/70 items-center justify-center p-4" role="dialog" aria-modal="true">
  <div class="bg-white w-full max-w-md rounded-3xl p-6 sm:p-8 relative">
@@ -294,26 +310,11 @@
   <p class="text-[11px] text-neutral-500 mt-3">Bu yerda email manzilingiz va ZYVRO.WEAR uchun alohida parol ishlatiladi. Email akkauntingiz parolini kiritmang.</p>
  </div>
 </div>
-<!-- ================= CHAT ================= -->
-<button id="chatFab" type="button" onclick="openChat()" aria-label="Chat" class="fixed bottom-24 md:bottom-5 right-4 md:right-5 z-40 w-14 h-14 rounded-full bg-[#10131A] text-white shadow-xl hover:bg-[#D9202E] transition flex items-center justify-center">
-  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.2A8 8 0 1 1 21 12z"/></svg>
-  <span id="chatBadge" class="hidden absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-[#D9202E] text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-[#F2F3F5]">0</span>
-</button>
-<div id="chatNotif" onclick="openChat()" class="hidden fixed bottom-40 md:bottom-24 right-4 z-[58] w-[calc(100%-2rem)] max-w-xs bg-white border border-[#DDE1E7] rounded-2xl shadow-2xl p-3 pr-9 cursor-pointer" role="alert">
+<!-- ================= CHAT BILDIRISHNOMASI ================= -->
+<div id="chatNotif" onclick="openChat()" class="hidden fixed bottom-24 right-4 z-[58] w-[calc(100%-2rem)] max-w-xs bg-white border border-[#DDE1E7] rounded-2xl shadow-2xl p-3 pr-9 cursor-pointer" role="alert">
   <button type="button" onclick="dismissNotif(event)" aria-label="Yopish" class="absolute top-2 right-2 w-6 h-6 rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-black text-lg leading-none">&times;</button>
   <div class="text-xs font-bold text-[#D9202E]">💬 Sizga xabar keldi</div>
   <div id="chatNotifText" class="text-sm text-neutral-800 mt-0.5 line-clamp-2"></div>
-</div>
-<div id="chatPanel" class="hidden fixed z-[56] inset-0 sm:inset-auto sm:bottom-24 sm:right-5 sm:w-[380px] sm:h-[560px] bg-white sm:rounded-3xl shadow-2xl flex-col overflow-hidden sm:border border-[#DDE1E7]" role="dialog" aria-label="Chat">
-  <div class="px-4 py-3 bg-[#10131A] text-white flex items-center justify-between">
-    <div><div class="font-extrabold display">ZYVRO.WEAR</div><div class="text-[11px] text-neutral-400">Savolingizni yozing, shu yerda javob beramiz</div></div>
-    <button type="button" onclick="closeChat()" aria-label="Yopish" class="w-8 h-8 rounded-full hover:bg-white/15 text-xl leading-none">&times;</button>
-  </div>
-  <div id="chatMsgs" class="flex-1 overflow-y-auto p-4 space-y-2 bg-[#F2F3F5]"></div>
-  <form id="chatForm" class="p-3 border-t border-[#DDE1E7] flex gap-2 bg-white">
-    <input id="chatInput" maxlength="1000" autocomplete="off" placeholder="Xabar yozing..." class="flex-1 min-w-0 border border-[#C9CED6] rounded-full px-4 py-2.5 text-base sm:text-sm focus:outline-none focus:border-black">
-    <button id="chatSend" class="shrink-0 w-11 h-11 rounded-full bg-[#D9202E] text-white font-bold hover:bg-[#b81a26] disabled:opacity-60" aria-label="Yuborish">↑</button>
-  </form>
 </div>
 
 <!-- BUYURTMA TAFSILOTLARI -->
@@ -323,7 +324,7 @@
     <div id="orderModalBody" class="p-5 sm:p-7"></div>
   </div>
 </div>
-<div id="toastBox" class="fixed bottom-24 md:bottom-5 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-sm space-y-2 pointer-events-none"></div>
+<div id="toastBox" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-sm space-y-2 pointer-events-none"></div>
 <!-- =============== /BLOK 5: MODALS & TOAST ================ -->
 
 <!-- ================= BLOK 6: CORE & AUTH + FIRESTORE CART ================= -->
@@ -449,7 +450,7 @@
       btn.textContent="Kirish";
       cart=[];
       updateCartUI();
-      $("ordersBadge").textContent="0";
+      $("ordersBadge").textContent="0";$("ordersBadge").classList.add("hidden");
       $("ordersLogin").classList.remove("hidden");
       $("ordersList").classList.add("hidden");
     }
@@ -469,6 +470,8 @@
   const getSizes = (p) => parseList(p.razmerlar, ["Standart"]);
   const getColors = (p) => parseList(p.ranglar || p.rang, []);
   // Kartochkadagi asosiy rasm: rasm ustunidagi birinchi rasm (u bo‘sh bo‘lsa — birinchi rangniki)
+  const pname = p => (window.__lang === "ru" && p.nomi_ru) ? p.nomi_ru : p.nomi;
+  const pdesc = p => (window.__lang === "ru" && p.tavsif_ru) ? p.tavsif_ru : p.tavsif;
   const coverOf = (p) => (p.rasmlar || p.rasm) ? getImgs(p)[0] : (imagesForColor(p, getColors(p)[0] || "")[0] || PLACEHOLDER);
   const starsHtml = (v) => { const r = Math.round(Number(v) || 0); return `<span class="text-amber-400 tracking-tight">${"★".repeat(r)}</span><span class="text-neutral-300 tracking-tight">${"★".repeat(5 - r)}</span>`; };
   function ratingBlock(p) {
@@ -593,7 +596,7 @@
         <span class="absolute top-2.5 left-2.5 bg-white text-xs font-semibold px-2.5 py-1 rounded-full">${esc(p.yetkazish_vaqti || "15–20 kun")}</span>
         ${off?`<span class="absolute top-2.5 right-2.5 bg-[#D9202E] text-white text-xs font-bold px-2 py-1 rounded-full">−${off}%</span>`:""}
         <button type="button" data-id="${esc(p.id)}" aria-label="Sevimlilarga qo‘shish" aria-pressed="${isFav(p.id)}" class="fav-btn absolute bottom-2.5 right-2.5 w-9 h-9 rounded-full bg-white/95 shadow flex items-center justify-center hover:scale-110 transition ${isFav(p.id) ? "text-[#D9202E]" : "text-neutral-700"}">${heartSvg(isFav(p.id))}</button></div>
-        <div class="p-3.5 sm:p-4 flex-1 flex flex-col gap-2"><div><div class="text-xs text-neutral-500">${esc(p.kategoriya || p.category || "ZYVRO.WEAR")}</div><h3 class="font-bold text-sm sm:text-base line-clamp-1">${esc(p.nomi)}</h3>${Number(p.baho_soni)>0?`<div class="flex items-center gap-1 text-xs mt-0.5"><span class="text-amber-400">★</span><span class="font-bold">${Number(p.reyting).toFixed(1)}</span><span class="text-neutral-400">(${p.baho_soni})</span></div>`:""}</div>
+        <div class="p-3.5 sm:p-4 flex-1 flex flex-col gap-2"><div><div class="text-xs text-neutral-500">${esc(p.kategoriya || p.category || "ZYVRO.WEAR")}</div><h3 class="font-bold text-sm sm:text-base line-clamp-1">${esc(pname(p))}</h3>${Number(p.baho_soni)>0?`<div class="flex items-center gap-1 text-xs mt-0.5"><span class="text-amber-400">★</span><span class="font-bold">${Number(p.reyting).toFixed(1)}</span><span class="text-neutral-400">(${p.baho_soni})</span></div>`:""}</div>
         <div class="flex flex-wrap gap-1">${sizes.slice(0,4).map(z=>`<span class="text-[11px] font-semibold bg-[#F2F3F5] text-neutral-600 px-2 py-0.5 rounded-md">${esc(z)}</span>`).join("")}</div>
         <div class="mt-auto pt-1 flex items-baseline gap-2"><span class="font-extrabold">${money(p.narxi)}</span>${old?`<s class="text-xs text-neutral-400">${money(old)}</s>`:""}</div></div></div>`;
     }).join("");
@@ -643,9 +646,9 @@
     selectedSize=sizes[0]; selectedColor=colors[0] || "";
     $("modalCategory").textContent=p.kategoriya || p.category || "ZYVRO.WEAR";
     $("modalDelivery").textContent=`Yetkazish: ${p.yetkazish_vaqti || "15–20 kun"}`;
-    $("modalTitle").textContent=p.nomi; $("modalPrice").textContent=money(p.narxi);
+    $("modalTitle").textContent=pname(p); $("modalPrice").textContent=money(p.narxi);
     $("modalOld").textContent=Number(p.eski_narx)>Number(p.narxi)?money(p.eski_narx):""; $("modalRating").innerHTML=ratingBlock(p); updateModalFav();
-    $("modalDesc").textContent=p.tavsif || "Sifatli material va zamonaviy dizayn.";
+    $("modalDesc").textContent=pdesc(p) || "Sifatli material va zamonaviy dizayn.";
     renderSizes(sizes); renderColors(colors); renderProductImages(imagesForColor(p, selectedColor));
     $("modalAddBtn").onclick=()=>{ addToCart(p,selectedSize,selectedColor); closeProductModal(); };
     $("productModal").classList.remove("hidden"); document.body.style.overflow="hidden";
@@ -685,21 +688,44 @@
   function changeQty(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);saveCart();updateCartUI();}
   function updateCartUI(){
     const count=cart.reduce((s,i)=>s+i.qty,0),total=cart.reduce((s,i)=>s+i.qty*i.narxi,0);
-    $("cartBadge").textContent=count;$("cartTotal").textContent=money(total);
+    $("cartBadge").textContent=count;$("cartBadge").classList.toggle("hidden",!count);$("cartTotal").textContent=money(total);
     $("cartItems").innerHTML=cart.length?cart.map((it,idx)=>`<div class="flex items-center justify-between bg-[#F2F3F5] p-3.5 rounded-2xl gap-3">
       <div class="min-w-0"><div class="font-bold text-sm truncate">${esc(it.nomi)} <span class="text-xs bg-white px-2 py-0.5 rounded-md ml-1">${esc(it.size)}</span> ${it.color?`<span class="text-xs bg-white px-2 py-0.5 rounded-md">${esc(it.color)}</span>`:""}</div><div class="text-xs text-neutral-600 mt-0.5">${money(it.narxi*it.qty)}</div></div>
       <div class="flex items-center gap-2 shrink-0"><button type="button" data-i="${idx}" data-d="-1" class="qty w-8 h-8 rounded-lg bg-white border font-bold">−</button><span class="text-sm font-extrabold w-5 text-center">${it.qty}</span><button type="button" data-i="${idx}" data-d="1" class="qty w-8 h-8 rounded-lg bg-white border font-bold">+</button></div></div>`).join(""):`<p class="text-sm text-neutral-500 text-center py-6">Savatchangiz bo‘sh. Mahsulotlardan tanlang.</p>`;
     document.querySelectorAll(".qty").forEach(b=>b.onclick=()=>changeQty(+b.dataset.i,+b.dataset.d));
   }
-  function goToOrders(){
-    document.getElementById("orders").scrollIntoView({behavior:"smooth",block:"start"});
-    if(currentUser) loadCustomerOrders();
+  // ---------- TABLAR (pastki menyu) ----------
+  const TABS=["home","cart","orders","chat","about"];
+  let currentTab="home", prevTab="home";
+  const tabFromHash=()=>{const h=location.hash.replace("#","");return TABS.includes(h)?h:"home";};
+  function showTab(name,push){
+    if(!TABS.includes(name)) name="home";
+    if(push===undefined) push=true;
+    const changed=name!==currentTab;
+    if(changed) prevTab=currentTab;
+    TABS.forEach(t=>{const v=$("view-"+t); if(v) v.classList.toggle("hidden",t!==name);});
+    document.querySelectorAll(".tab-btn").forEach(b=>{
+      const on=b.dataset.tab===name;
+      b.classList.toggle("text-[#D9202E]",on); b.classList.toggle("text-neutral-500",!on);
+      b.setAttribute("aria-current",on?"page":"false");
+    });
+    currentTab=name; window.__tab=name;
+    if(push&&changed) history.pushState({tab:name},"",name==="home"?location.pathname+location.search:"#"+name);
+    window.scrollTo(0,0);
+    if(name==="orders"&&currentUser) loadCustomerOrders();
+    if(typeof window.__onTab==="function") window.__onTab(name);
   }
-  function toggleCart(show){
-    const m=$("cartModal"),panel=$("cartPanel");
-    if(show){m.classList.remove("hidden");document.body.style.overflow="hidden";requestAnimationFrame(()=>panel.classList.remove("translate-x-full"));}
-    else{panel.classList.add("translate-x-full");document.body.style.overflow="";setTimeout(()=>m.classList.add("hidden"),280);}
-  }
+  window.addEventListener("popstate",()=>{const t=(history.state&&history.state.tab)||tabFromHash(); showTab(t==="chat"&&!currentUser?"home":t,false);});
+  // eski havolalar (#catalog, #how, #faq) mos tabga olib boradi
+  document.addEventListener("click",e=>{
+    const a=e.target.closest('a[href^="#"]'); if(!a) return;
+    const h=a.getAttribute("href"), map={"#":"home","#catalog":"home","#how":"about","#faq":"about"};
+    if(!(h in map)) return;
+    e.preventDefault(); showTab(map[h]);
+    if(h==="#how"||h==="#faq") setTimeout(()=>{const el=document.getElementById(h.slice(1)); if(el) el.scrollIntoView({behavior:"smooth",block:"start"});},60);
+  });
+  function goToOrders(){ showTab("orders"); }
+  function toggleCart(show){ if(show) showTab("cart"); else if(currentTab==="cart") showTab(prevTab&&prevTab!=="cart"?prevTab:"home"); }
   function copyCard(){
     const num=CONFIG.CARD_NUMBER;
     (navigator.clipboard?navigator.clipboard.writeText(num):Promise.reject()).then(()=>toast("Karta raqami nusxalandi")).catch(()=>toast("Karta raqami: "+num,"err"));
@@ -808,7 +834,7 @@
     if(!force&&(sig===ordersSig||typing)) return;
     ordersCache.forEach(old=>{const n=orders.find(o=>o.orderId===old.orderId); if(n&&n.holatKodi!==old.holatKodi) toast(`${n.orderId}: ${n.holat}`);});
     ordersCache=orders; ordersSig=sig;
-    $("ordersBadge").textContent=orders.length;
+    $("ordersBadge").textContent=orders.length;$("ordersBadge").classList.toggle("hidden",!orders.length);
     const box=$("ordersList");
     box.innerHTML=orders.length?orders.map(orderCard).join(""):`<div class="bg-[#F2F3F5] rounded-2xl p-6 text-sm text-neutral-600"><div class="font-bold text-[#10131A]">Hozircha xarid yo‘q</div><p class="mt-1">Mahsulot tanlang va birinchi buyurtmangizni rasmiylashtiring.</p><a href="#catalog" class="inline-flex mt-4 bg-[#10131A] text-white rounded-full px-5 py-2.5 font-bold text-xs">Mahsulotlarni ko‘rish</a></div>`;
     if(openOrderId){const o=orders.find(x=>x.orderId===openOrderId); if(o)$("orderModalBody").innerHTML=orderDetail(o); else closeOrderModal();}
@@ -853,7 +879,7 @@
     if(!ordersCache.some(o=>o.holatKodi!=="ready"&&o.holatKodi!=="cancelled"))return;
     fetchOrders(false).catch(()=>{});
   },30000);
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeProductModal();closeAuth();closeOrderModal();if(!$("cartModal").classList.contains("hidden"))toggleCart(false);}});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeProductModal();closeAuth();closeOrderModal();if(currentTab==="cart")toggleCart(false);}});
   $("orderForm").addEventListener("submit",async e=>{
     e.preventDefault();if(!cart.length)return toast("Avval savatchaga mahsulot qo‘shing","err");
     const btn=$("submitBtn");btn.disabled=true;btn.textContent="Buyurtma yuborilmoqda...";
@@ -875,6 +901,7 @@
     finally{btn.disabled=false;btn.textContent="Zakazni tasdiqlash";}
   });
   loadProducts();
+  { const t0=tabFromHash(); const t=t0==="chat"?"home":t0; history.replaceState({tab:t},""); showTab(t,false); }
 </script>
 <!-- =============== /BLOK 8: ORDERS & CHECKOUT SUBMIT ================ -->
 
@@ -925,15 +952,18 @@
     timer=setTimeout(async()=>{try{await poll();}catch(_){} schedule();},isOpen?4000:20000);
   }
   window.openChat=function(){
-    if(!U()){requireLogin(()=>window.openChat());return;}
-    isOpen=true;const p=$("chatPanel");p.classList.remove("hidden");p.classList.add("flex");
-    if(innerWidth<640)document.body.style.overflow="hidden";
-    setSeen(maxTs);hideNotif();updateBadge();render();$("chatInput").focus();
-    poll().catch(()=>{});schedule();
+    if(!U()){requireLogin(()=>showTab("chat"));return;}
+    showTab("chat");
   };
-  window.closeChat=function(){
-    isOpen=false;const p=$("chatPanel");p.classList.add("hidden");p.classList.remove("flex");
-    document.body.style.overflow="";schedule();
+  window.closeChat=function(){ showTab(prevTab&&prevTab!=="chat"?prevTab:"home"); };
+  // tab almashganda chat holatini yangilaydi
+  window.__onTab=function(name){
+    const was=isOpen; isOpen=(name==="chat");
+    if(isOpen&&!was){
+      setSeen(maxTs);hideNotif();updateBadge();render();
+      poll().catch(()=>{});schedule();
+      if(innerWidth>=640) setTimeout(()=>{const i=$("chatInput"); if(i) i.focus();},50);
+    }else if(!isOpen&&was){ updateBadge(); schedule(); }
   };
   window.dismissNotif=function(e){e.stopPropagation();hideNotif();};
 
@@ -959,6 +989,284 @@
 })();
 </script>
 <!-- =============== /BLOK 9: CHAT ================ -->
+
+<!-- ================= BLOK 10: TIL (UZ / RU) ================= -->
+<script>
+(function(){
+  const RU = {
+"Asosiy":"Главная","Buyurtmalar":"Заказы","Biz haqimizda":"О нас","Asosiy menyu":"Главное меню",
+"ZYVRO.WEAR — Mahsulotlar va buyurtmalar": "ZYVRO.WEAR — Товары и заказы",
+"Xitoydan to‘g‘ridan-to‘g‘ri · O‘zbekiston bo‘ylab BTS orqali yetkazamiz · 100% oldindan to‘lov": "Напрямую из Китая · Доставляем по всему Узбекистану через BTS · 100% предоплата",
+"Mahsulotlar": "Товары",
+"Qanday ishlaydi": "Как это работает",
+"Savollar": "Вопросы",
+"Kirish": "Войти",
+"Buyurtmalarim": "Мои заказы",
+"Savatcha": "Корзина",
+"Xitoydan to‘g‘ri sizning BTS punktingizgacha.": "Из Китая прямо до вашего пункта BTS.",
+"Kiyim, krasovka va aksessuarlarni vositachisiz, zavod narxiga yaqin baholarda olib kelamiz. Mahsulotni tanlang, razmerni belgilang, yaqin BTS punktini kiriting.": "Привозим одежду, кроссовки и аксессуары без посредников по ценам, близким к заводским. Выберите товар, укажите размер и ближайший пункт BTS.",
+"Xitoy ombori": "Склад в Китае",
+"Yig‘ish va jo‘natish": "Сборка и отправка",
+"1–2 kun": "1–2 дня",
+"Yo‘lda": "В пути",
+"O‘zbekistonga": "В Узбекистан",
+"Sizning BTS": "Ваш пункт BTS",
+"Viloyatingizda": "В вашей области",
+"Mahsulotlarni ko‘rish": "Смотреть товары",
+"Qanday buyurtma beriladi": "Как сделать заказ",
+"Arzon narx": "Низкие цены",
+"Xitoy ishlab chiqaruvchilaridan to‘g‘ridan-to‘g‘ri, ortiqcha ustamasiz.": "Напрямую от китайских производителей, без лишних наценок.",
+"BTS bilan butun respublikaga": "По всей республике через BTS",
+"Viloyatingizdagi eng yaqin BTS punktidan olib ketasiz.": "Заберёте в ближайшем пункте BTS вашей области.",
+"Aniq muddat": "Чёткие сроки",
+"Har bir mahsulot kartochkasida yetkazish vaqti yozilgan.": "В карточке каждого товара указан срок доставки.",
+"Saralash": "Сортировка",
+"Arzonroq": "Сначала дешевле",
+"Qimmatroq": "Сначала дороже",
+"Buyurtmalar nazorati": "Контроль заказов",
+"Xaridlaringiz, mahsulotlaringiz va yetkazib berish holatini shu yerdan kuzatib boring.": "Следите за покупками и статусом доставки здесь.",
+"Yangilash": "Обновить",
+"Buyurtmalaringiz akkauntingizda saqlanadi": "Ваши заказы хранятся в аккаунте",
+"Buyurtmalar tarixini ko‘rish uchun akkauntingizga kiring. Boshqa qurilmadan kirganingizda ham barcha buyurtmalaringiz ko‘rinadi.": "Войдите в аккаунт, чтобы увидеть историю заказов. С другого устройства все ваши заказы тоже будут видны.",
+"Akkauntga kirish": "Войти в аккаунт",
+"To‘rt qadamda sizda": "Четыре шага — и товар у вас",
+"Tanlang": "Выберите",
+"Mahsulotlardan mahsulot va razmerni tanlab, savatchaga qo‘shing.": "Выберите товар и размер и добавьте в корзину.",
+"To‘lang": "Оплатите",
+"Karta yoki Click orqali 100% to‘lang, to‘lagan odam ismini yozing.": "Оплатите 100% картой или через Click и укажите имя плательщика.",
+"Tasdiq": "Подтверждение",
+"To‘lov tushgach, saytdagi Buyurtmalarim bo‘limida holat yangilanadi.": "После поступления оплаты статус обновится в разделе «Мои заказы».",
+"Oling": "Получите",
+"Tovar BTS punktingizga yetgach, xabar beramiz va olib ketasiz.": "Когда товар придёт в ваш пункт BTS, мы сообщим, и вы его заберёте.",
+"Ko‘p beriladigan savollar": "Частые вопросы",
+"Nega 100% oldindan to‘lov?": "Почему 100% предоплата?",
+"Tovar Xitoydan sizning nomingizga buyurtma qilinadi, shuning uchun buyurtma to‘liq to‘lovdan keyin ishga tushadi.": "Товар заказывается из Китая специально для вас, поэтому заказ запускается после полной оплаты.",
+"Yetkazish qancha vaqt oladi?": "Сколько занимает доставка?",
+"Muddat mahsulot kartochkasida ko‘rsatilgan. Aniq kun BTS holatiga qarab o‘zgarishi mumkin.": "Срок указан в карточке товара. Точный день может меняться в зависимости от работы BTS.",
+"BTS punktini qayerdan topaman?": "Где найти пункт BTS?",
+"Buyurtma oynasidagi": "В окне заказа по ссылке",
+"BTS punktlari ro‘yxati": "список пунктов BTS",
+"havolasidan o‘zingizga yaqinini tanlang.": "выберите ближайший к вам.",
+"Razmer to‘g‘ri kelmasa-chi?": "А если размер не подойдёт?",
+"Buyurtmadan oldin Telegram orqali yozing, razmer bo‘yicha maslahat beramiz.": "Напишите нам в Telegram до заказа — подскажем по размеру.",
+"Xitoydan O‘zbekistonga BTS orqali arzon yetkazib berish": "Недорогая доставка из Китая в Узбекистан через BTS",
+"Telegram kanalimiz: @zyvro_wear": "Наш Telegram-канал: @zyvro_wear",
+"Do‘stga ulashish": "Поделиться с другом",
+"Razmer": "Размер",
+"Rang": "Цвет",
+"Tavsif": "Описание",
+"Savatchaga qo‘shish": "Добавить в корзину",
+"Savatcha va to‘lov": "Корзина и оплата",
+"100% oldindan to‘lov · BTS pochta": "100% предоплата · Почта BTS",
+"Jami to‘lov (100%):": "Итого к оплате (100%):",
+"Ism va familiyangiz *": "Имя и фамилия *",
+"Telefon raqam *": "Номер телефона *",
+"Yetkazish: viloyatingizdagi BTS punkti": "Доставка: пункт BTS в вашей области",
+"Eng yaqin BTS punktini ro‘yxatdan toping va manzilini quyiga yozing.": "Найдите ближайший пункт BTS в списке и впишите его адрес ниже.",
+"BTS punktlari ro‘yxati ↗": "Список пунктов BTS ↗",
+"To‘lov kartasi": "Карта для оплаты",
+"Nusxalash": "Копировать",
+"Click orqali to‘lash": "Оплатить через Click",
+"To‘lovni amalga oshirgan shaxsning ismi *": "Имя плательщика *",
+"To‘lovni tezroq topib tasdiqlashimiz uchun ismni aniq yozing.": "Укажите имя точно — так мы быстрее найдём и подтвердим платёж.",
+"Zakazni tasdiqlash": "Подтвердить заказ",
+"Savatchangiz va buyurtmalaringiz akkauntingizda saqlanadi.": "Корзина и заказы хранятся в вашем аккаунте.",
+"Ro‘yxatdan o‘tish": "Регистрация",
+"Parolni unutdingizmi?": "Забыли пароль?",
+"Bu yerda email manzilingiz va ZYVRO.WEAR uchun alohida parol ishlatiladi. Email akkauntingiz parolini kiritmang.": "Здесь используются ваш email и отдельный пароль для ZYVRO.WEAR. Не вводите пароль от своей почты.",
+"💬 Sizga xabar keldi": "💬 Вам пришло сообщение",
+"Savolingizni yozing, shu yerda javob beramiz": "Напишите вопрос — ответим прямо здесь",
+"Savatchani ochish": "Открыть корзину",
+"Yetkazib berish yo‘li": "Путь доставки",
+"Qidirish...": "Поиск...",
+"Mahsulot qidirish": "Поиск товара",
+"Yopish": "Закрыть",
+"Masalan: Jasur Alimov": "Например: Иван Иванов",
+"Viloyat, shahar/tuman va BTS punkti manzili": "Область, город/район и адрес пункта BTS",
+"Pul tashlagan karta egasining ism-familiyasi": "Имя и фамилия владельца карты, с которой оплачено",
+"Email manzilingiz": "Ваш email",
+"ZYVRO.WEAR paroli (kamida 6 belgi)": "Пароль ZYVRO.WEAR (минимум 6 символов)",
+"Parolni ko‘rsatish": "Показать пароль",
+"Parolni yashirish": "Скрыть пароль",
+"Parolni takrorlang": "Повторите пароль",
+"Chat": "Чат",
+"Xabar yozing...": "Напишите сообщение...",
+"Yuborish": "Отправить",
+"Oldingi rasm": "Предыдущее фото",
+"Keyingi rasm": "Следующее фото",
+"Hali baholanmagan": "Пока нет оценок",
+"Mahsulotlar yuklanmadi. Internetni tekshirib, sahifani yangilang.": "Товары не загрузились. Проверьте интернет и обновите страницу.",
+"Rang tanlovi mavjud emas": "Выбор цвета недоступен",
+"Tanlanmagan": "Не выбран",
+"Savatchangiz bo‘sh. Mahsulotlardan tanlang.": "Корзина пуста. Выберите товары.",
+"To‘lov qilinmagan": "Оплата не произведена",
+"Shu kartaga to‘lov qiling, so‘ng to‘lov qilingan karta egasining ism-familiyasini to‘liq yozib yuboring.": "Оплатите на эту карту, затем напишите полное имя и фамилию владельца карты, с которой оплатили.",
+"⭐ Mahsulotlarni baholang": "⭐ Оцените товары",
+"Jami": "Итого",
+"Batafsil →": "Подробнее →",
+"Buyurtmangiz bekor qilindi.": "Ваш заказ отменён.",
+"Jami to‘lov": "Итого к оплате",
+"Sizning bahoyingiz": "Ваша оценка",
+"Mahsulotni baholang": "Оцените товар",
+"Hozircha xarid yo‘q": "Покупок пока нет",
+"Mahsulot tanlang va birinchi buyurtmangizni rasmiylashtiring.": "Выберите товар и оформите первый заказ.",
+"Buyurtmalarni yuklab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.": "Не удалось загрузить заказы. Проверьте интернет и попробуйте снова.",
+"Salom! 👋 Savolingiz bo‘lsa shu yerga yozing. Javobimiz shu chatda chiqadi.": "Здравствуйте! 👋 Если есть вопрос, пишите сюда. Ответ придёт в этот чат.",
+"Savatchani yuklashda xatolik": "Ошибка загрузки корзины",
+"Savatcha sinxronlanmadi": "Корзина не синхронизировалась",
+"Avval email manzilingizni kiriting.": "Сначала введите ваш email.",
+"Parolni tiklash havolasi emailingizga yuborildi.": "Ссылка для сброса пароля отправлена на ваш email.",
+"Parollar mos emas": "Пароли не совпадают",
+"Ro‘yxatdan o‘tdingiz va akkauntga kirdingiz!": "Вы зарегистрировались и вошли в аккаунт!",
+"Xush kelibsiz!": "Добро пожаловать!",
+"Bu email avval ro‘yxatdan o‘tgan. Kirish bo‘limidan foydalaning.": "Этот email уже зарегистрирован. Воспользуйтесь входом.",
+"Havola nusxalandi. Do‘stingizga yuboring": "Ссылка скопирована. Отправьте её другу",
+"Sevimlilardan olib tashlandi": "Удалено из избранного",
+"Sevimlilarga qo‘shildi ♥": "Добавлено в избранное ♥",
+"Hali sevimli mahsulot yo‘q. Mahsulot ustidagi ♡ tugmasini bosing.": "В избранном пока ничего нет. Нажмите ♡ на товаре.",
+"Hech narsa topilmadi. Boshqa so‘zni sinab ko‘ring.": "Ничего не найдено. Попробуйте другое слово.",
+"Sevimlilarga qo‘shish": "В избранное",
+"Sevimlilarda": "В избранном",
+"Sifatli material va zamonaviy dizayn.": "Качественный материал и современный дизайн.",
+"Karta raqami nusxalandi": "Номер карты скопирован",
+"To‘landi": "Оплачено",
+"Tayyor": "Готово",
+"Karta egasining ism-familiyasi": "Имя и фамилия владельца карты",
+"BTS manzil": "Адрес BTS",
+"To‘lovchi": "Плательщик",
+"Mijoz": "Клиент",
+"Telefon": "Телефон",
+"Bahoyingiz uchun rahmat!": "Спасибо за оценку!",
+"Yuborib bo‘lmadi": "Не удалось отправить",
+"Buyurtmalarni ko‘rish uchun akkauntga kiring": "Войдите в аккаунт, чтобы видеть заказы",
+"Buyurtmalar olinmadi": "Не удалось получить заказы",
+"Karta egasining ism-familiyasini to‘liq yozing": "Напишите полное имя и фамилию владельца карты",
+"Ma’lumot yuborildi. To‘lov qayta tekshiriladi.": "Данные отправлены. Оплата будет проверена снова.",
+"Buyurtmalar yangilandi": "Заказы обновлены",
+"Yangilab bo‘lmadi": "Не удалось обновить",
+"Avval savatchaga mahsulot qo‘shing": "Сначала добавьте товар в корзину",
+"Buyurtma yuborilmoqda...": "Отправка заказа...",
+"Buyurtmangiz qabul qilindi. Holatini “Buyurtmalarim” bo‘limida kuzating.": "Ваш заказ принят. Следите за статусом в разделе «Мои заказы».",
+"Qayta urinib ko‘ring": "Попробуйте ещё раз",
+"Yuborib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.": "Не удалось отправить. Проверьте интернет и попробуйте снова.",
+"Xabar yuborilmadi": "Сообщение не отправлено",
+"Akkaunt": "Аккаунт",
+"Barchasi": "Все",
+"To‘lovingiz tekshirilmoqda": "Ваша оплата проверяется",
+"To‘lov amalga oshirildi": "Оплата произведена",
+"Xitoydan O‘zbekistonga kelmoqda": "Едет из Китая в Узбекистан",
+"BTS dan yetkazilmoqda": "Доставляется через BTS",
+"Punktdan olib ketishingiz mumkin": "Можно забирать в пункте выдачи",
+"Buyurtmangiz bekor qilindi": "Ваш заказ отменён",
+"Akkauntga kiring": "Войдите в аккаунт",
+"Avtorizatsiya xatosi. Qayta kiring.": "Ошибка авторизации. Войдите снова.",
+"Baho 1 dan 5 gacha bo‘lishi kerak": "Оценка должна быть от 1 до 5",
+"Baholash buyurtma yetkazilgandan keyin ochiladi": "Оценить можно после получения заказа",
+"Bu buyurtma uchun hozir ma’lumot yuborib bo‘lmaydi": "Сейчас для этого заказа нельзя отправить данные",
+"Bu mahsulot allaqachon baholangan": "Этот товар уже оценён",
+"Buyurtma topilmadi": "Заказ не найден",
+"Juda ko‘p xabar yubordingiz. Biroz kutib turing.": "Вы отправили слишком много сообщений. Подождите немного.",
+"Mahsulot buyurtmada yo‘q": "Товара нет в заказе",
+"Ma’lumotlar to‘liq emas": "Данные заполнены не полностью",
+"Savatcha bo‘sh": "Корзина пуста",
+"Summa noto‘g‘ri": "Неверная сумма",
+"Xabar bo‘sh": "Пустое сообщение",
+"Mahsulot topilmadi": "Товар не найден",
+"Qora": "Чёрный",
+"Oq": "Белый",
+"Qizil": "Красный",
+"Ko‘k": "Синий",
+"Yashil": "Зелёный",
+"Sariq": "Жёлтый",
+"Kulrang": "Серый",
+"Jigarrang": "Коричневый",
+"Pushti": "Розовый",
+"Binafsha": "Фиолетовый",
+"Bej": "Бежевый",
+"Zangori": "Голубой",
+"To‘q ko‘k": "Тёмно-синий",
+"To‘q yashil": "Тёмно-зелёный",
+"Kiyim": "Одежда",
+"Krasovka": "Кроссовки",
+"Krossovka": "Кроссовки",
+"Aksessuar": "Аксессуары",
+"Aksessuarlar": "Аксессуары",
+"Oyoq kiyim": "Обувь",
+"Poyabzal": "Обувь",
+"Sumka": "Сумки",
+"Soat": "Часы"
+};
+  const saved = (()=>{try{return localStorage.getItem("zyvro_lang");}catch(_){return null;}})();
+  const lang = saved || (/^ru/i.test(navigator.language||"") ? "ru" : "uz");
+  window.__lang = lang;
+  document.documentElement.lang = lang;
+
+  // til tugmalari
+  document.querySelectorAll(".lang-btn").forEach(b=>{
+    const on=b.dataset.lang===lang;
+    b.classList.toggle("bg-[#10131A]",on); b.classList.toggle("text-white",on);
+    b.setAttribute("aria-pressed",on);
+    b.onclick=()=>{ if(b.dataset.lang===lang)return; try{localStorage.setItem("zyvro_lang",b.dataset.lang);}catch(_){} location.reload(); };
+  });
+  if(lang!=="ru") return; // o‘zbekcha — matnlar o‘zgarmaydi
+
+  const plural=(n,f)=>{const a=n%10,b=n%100; return a===1&&b!==11?f[0]:(a>=2&&a<=4&&(b<12||b>14))?f[1]:f[2];};
+  const dict=(k)=>RU[k]!==undefined?RU[k]:null;
+  const num="[\\d\\s\\u00a0.,−-]+";
+  function core(t){
+    let r=dict(t); if(r!==null) return r;
+    let m;
+    if((m=t.match(new RegExp("^("+num+") so‘m$")))) return m[1]+" сум";
+    if((m=t.match(/^(\d+)\s*[–-]\s*(\d+) kun$/))) return m[1]+"–"+m[2]+" дн.";
+    if((m=t.match(/^(\d+) kun$/))) return m[1]+" дн.";
+    if((m=t.match(/^(\d+) dona$/))) return m[1]+" шт.";
+    if((m=t.match(/^· (\d+) ta baho$/))) return "· "+m[1]+" "+plural(+m[1],["оценка","оценки","оценок"]);
+    if((m=t.match(/^(\d+) ta mahsulot$/))) return m[1]+" "+plural(+m[1],["товар","товара","товаров"]);
+    if((m=t.match(/^Yetkazish: (.+)$/))) return "Доставка: "+tr(m[1]);
+    if((m=t.match(/^Rang: (.+)$/))) return "Цвет: "+tr(m[1]);
+    if((m=t.match(/^O‘lcham: (.+)$/))) return "Размер: "+tr(m[1]);
+    if((m=t.match(/^(.+) · Chiqish$/))) return tr(m[1])+" · Выйти";
+    if((m=t.match(/^Yuborish \((\d)★\)$/))) return "Отправить ("+m[1]+"★)";
+    if((m=t.match(/^♥ Sevimlilar(?: \((\d+)\))?$/))) return "♥ Избранное"+(m[1]?" ("+m[1]+")":"");
+    if((m=t.match(/^(\d) yulduz$/))) return "Оценка "+m[1];
+    if((m=t.match(/^(ZW-[\w-]+): (.+)$/))) return m[1]+": "+tr(m[2]);
+    if((m=t.match(/^(?:Xato|Xatolik): (.+)$/))) return "Ошибка: "+tr(m[1]);
+    if((m=t.match(/^Karta raqami: (.+)$/))) return "Номер карты: "+m[1];
+    return null;
+  }
+  function tr(raw){ const r=core(String(raw).trim()); return r===null?raw:r; }
+  function trStr(raw){
+    const m=raw.match(/^(\s*)([\s\S]*?)(\s*)$/); if(!m[2]) return null;
+    const r=core(m[2].replace(/\s+/g," ")); return r===null?null:m[1]+r+m[3];
+  }
+  window.__trStr=trStr;
+
+  const ATTRS=["placeholder","aria-label","title","alt"];
+  function tx(n){ const r=trStr(n.data); if(r!==null&&r!==n.data) n.data=r; }
+  function attr1(el,a){ const v=el.getAttribute(a); if(!v)return; const r=trStr(v); if(r!==null&&r!==v) el.setAttribute(a,r); }
+  function walk(n){
+    if(n.nodeType===3){ const p=n.parentNode&&n.parentNode.nodeName; if(p!=="SCRIPT"&&p!=="STYLE"&&p!=="TEXTAREA") tx(n); return; }
+    if(n.nodeType!==1||n.nodeName==="SCRIPT"||n.nodeName==="STYLE") return;
+    ATTRS.forEach(a=>attr1(n,a));
+    n.childNodes.forEach(walk);
+  }
+  const opts={childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS};
+  const mo=new MutationObserver(list=>{
+    mo.disconnect();
+    try{
+      list.forEach(m=>{
+        if(m.type==="childList") m.addedNodes.forEach(walk);
+        else if(m.type==="characterData") walk(m.target);
+        else if(m.type==="attributes") attr1(m.target,m.attributeName);
+      });
+    }finally{ mo.observe(document.body,opts); }
+  });
+  walk(document.body);
+  const t0=trStr(document.title); if(t0) document.title=t0;
+  mo.observe(document.body,opts);
+})();
+</script>
+<!-- =============== /BLOK 10: TIL ================ -->
 
 </body>
 </html>
